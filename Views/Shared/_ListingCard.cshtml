@@ -1,0 +1,72 @@
+@* Reusable skill card. ViewData["Interactive"] = true shows save / request / share controls. *@
+@model SkillListing
+@{
+    string uid = "";
+    var idClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+    if (idClaim != null)
+    {
+        uid = idClaim.Value;
+    }
+
+    bool authed = User.Identity != null && User.Identity.IsAuthenticated;
+    bool mine = authed && Model.OwnerId == uid;
+    bool canManage = authed && (mine || User.IsInRole("Admin"));
+    bool teach = Model.Type == "Can Teach";
+
+    string owner = "Member";
+    if (Model.Owner != null)
+    {
+        owner = Model.Owner.DisplayName;
+    }
+
+    bool interactive = false;
+    if (ViewData["Interactive"] != null)
+    {
+        interactive = (bool)ViewData["Interactive"];
+    }
+    var created = DateTime.SpecifyKind(Model.CreatedAt, DateTimeKind.Utc);
+}
+<article class="l-card" data-reveal data-id="@Model.Id" data-type="@Model.Type" data-name="@Model.SkillName" data-category="@Model.Category" data-level="@Model.Level" data-owner="@owner" data-date="@created.ToString("o")">
+    <div class="l-main">
+        <div class="l-top">
+            <span class="tag @(teach ? "tag-teach" : "tag-learn")"><svg class="ic"><use href="#@(teach ? "i-sparkles" : "i-book")"/></svg> @(teach ? "Can teach" : "Wants to learn")</span>
+            @if (interactive)
+            {
+                <button type="button" class="bookmark" aria-label="Save skill" aria-pressed="false"><svg class="ic"><use href="#i-bookmark"/></svg></button>
+            }
+        </div>
+        <h3>@Model.SkillName</h3>
+        <p class="desc">@Model.Description</p>
+        <div class="l-badges" style="margin-top:12px">
+            @if (!string.IsNullOrWhiteSpace(Model.Category)) { <span class="tag tag-level">@Model.Category</span> }
+            @if (!string.IsNullOrWhiteSpace(Model.Level)) { <span class="tag tag-level"><svg class="ic"><use href="#i-zap"/></svg> @Model.Level</span> }
+        </div>
+    </div>
+    <div class="l-foot">
+        <span class="avatar avatar-sm" data-avatar="@owner">@owner.Substring(0, 1)</span>
+        <div class="l-owner"><b>@owner</b><small data-time="@created.ToString("o")">@created.ToString("dd MMM")</small></div>
+        <div class="l-actions">
+            @if (interactive)
+            {
+                <button type="button" class="mini-btn" data-share="@Model.SkillName" aria-label="Copy link" title="Copy link"><svg class="ic"><use href="#i-share"/></svg></button>
+            }
+            @if (interactive && canManage)
+            {
+                <a class="mini-btn" asp-controller="Listings" asp-action="Edit" asp-route-id="@Model.Id" aria-label="Edit" title="Edit"><svg class="ic"><use href="#i-edit"/></svg></a>
+                <form asp-controller="Listings" asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="“@Model.SkillName” will be permanently removed." data-no-loading><button type="submit" class="mini-btn danger" aria-label="Delete" title="Delete"><svg class="ic"><use href="#i-trash"/></svg></button></form>
+            }
+            @if (interactive && authed && !mine)
+            {
+                <button type="button" class="btn btn-sm" data-request="@Model.Id" data-request-title="@Model.SkillName" data-request-owner="@owner">Request <svg class="ic ic-go"><use href="#i-arrow-right"/></svg></button>
+            }
+            @if (interactive && !authed)
+            {
+                <a class="btn btn-sm" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Listings">Sign in <svg class="ic ic-go"><use href="#i-arrow-right"/></svg></a>
+            }
+            @if (!interactive)
+            {
+                <a class="btn btn-soft btn-sm" asp-controller="Listings" asp-action="Index" asp-route-q="@Model.SkillName">View <svg class="ic ic-go"><use href="#i-arrow-right"/></svg></a>
+            }
+        </div>
+    </div>
+</article>

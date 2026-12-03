@@ -1,0 +1,81 @@
+@model IEnumerable<SkillListing>
+@{
+    ViewData["Title"] = "Explore skills";
+    bool authed = User.Identity != null && User.Identity.IsAuthenticated;
+    var counts = (Dictionary<string, int>)ViewBag.CategoryCounts;
+    var total = Model.Count();
+    var cardData = new ViewDataDictionary(ViewData) { { "Interactive", true } };
+}
+<div class="container page">
+    <div class="page-head" data-reveal>
+        <div>
+            <nav class="breadcrumb" aria-label="Breadcrumb"><a asp-controller="Home" asp-action="Index">Home</a><span>/</span><span>Explore</span></nav>
+            <h1>Explore skills</h1>
+            <p>Discover what people are teaching and what they’re hoping to learn. Press <span class="kbd">/</span> to search.</p>
+        </div>
+        <a class="btn" asp-action="Create"><svg class="ic"><use href="#i-plus"/></svg> New listing</a>
+    </div>
+
+    <div class="toolbar">
+        <form class="toolbar-row" onsubmit="return false" role="search">
+            <div class="search-box">
+                <svg class="ic"><use href="#i-search"/></svg>
+                <input class="input" id="fQ" type="search" placeholder="Search skills, topics or people…" autocomplete="off" aria-label="Search skills" />
+                <button type="button" class="search-clear" id="fClear" aria-label="Clear search" hidden><svg class="ic"><use href="#i-x"/></svg></button>
+            </div>
+            <div class="seg" role="group" aria-label="Listing type">
+                <button type="button" data-type-btn="" class="is-active">All</button>
+                <button type="button" data-type-btn="Can Teach">Can teach</button>
+                <button type="button" data-type-btn="Wants to Learn">Wants to learn</button>
+            </div>
+            <select class="input" id="fLevel" aria-label="Level">
+                <option value="">Any level</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+            </select>
+            <select class="input" id="fSort" aria-label="Sort">
+                <option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A → Z</option>
+            </select>
+            <div class="seg icons" role="group" aria-label="View">
+                <button type="button" data-view="grid" class="is-active" aria-label="Grid view"><svg class="ic"><use href="#i-grid"/></svg></button>
+                <button type="button" data-view="list" aria-label="List view"><svg class="ic"><use href="#i-list"/></svg></button>
+            </div>
+        </form>
+        <div class="chips" role="group" aria-label="Categories">
+            <button type="button" class="chip is-active" data-cat="">All categories</button>
+            @foreach (var c in counts.OrderByDescending(x => x.Value).ThenBy(x => x.Key))
+            {
+                <button type="button" class="chip" data-cat="@c.Key">@c.Key <em>@c.Value</em></button>
+            }
+            <button type="button" class="chip chip-saved" id="savedChip"><svg class="ic"><use href="#i-bookmark"/></svg> Saved <em id="savedN">0</em></button>
+        </div>
+    </div>
+
+    <div class="result-bar"><span id="resultCount">@total skills</span><span id="resetWrap" hidden><button type="button" data-reset>Clear all filters</button></span></div>
+
+    <div class="listing-grid" id="listingGrid">
+        @foreach (var item in Model)
+        {
+            <partial name="_ListingCard" model="item" view-data="cardData" />
+        }
+        <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-ic"><svg class="ic"><use href="#i-inbox"/></svg></div>
+            <h3>No skills match your search</h3>
+            <p>Try different keywords, clear a filter — or be the first to post this skill.</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn btn-ghost" data-reset>Clear filters</button><a class="btn" asp-action="Create"><svg class="ic"><use href="#i-plus"/></svg> Post a skill</a></div>
+        </div>
+    </div>
+    <div class="load-more"><button type="button" class="btn btn-ghost btn-lg" id="loadMore" hidden>Load <span>0</span> more skills</button></div>
+</div>
+
+@if (authed)
+{
+<dialog id="requestDialog" aria-labelledby="rqHead">
+    <form class="modal" asp-controller="Requests" asp-action="Send" method="post">
+        <input type="hidden" name="listingId" id="rqId" />
+        <div class="modal-head"><div><h3 id="rqHead">Request an exchange</h3><p>Ask <b id="rqOwner"></b> about <b id="rqTitle"></b></p></div><button type="button" class="icon-btn" data-close-dialog aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+        <div class="field"><label class="lbl" for="rqMsg">Say hello <span class="muted">(optional)</span></label>
+            <textarea class="input textarea" id="rqMsg" name="message" maxlength="600" rows="4" placeholder="Hi! I’d love to swap — I can teach…"></textarea>
+            <div class="counter" id="rqCount">0 / 600</div></div>
+        <div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-dialog>Cancel</button><button type="submit" class="btn"><svg class="ic"><use href="#i-send"/></svg> Send request</button></div>
+    </form>
+</dialog>
+}

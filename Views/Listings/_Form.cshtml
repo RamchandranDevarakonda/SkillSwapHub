@@ -1,0 +1,17 @@
+@model SkillListing
+@{
+    var suggestions = new[] { "Design", "Technology", "Languages", "Music", "Business", "Creative", "Wellness", "Cooking" };
+}
+<div asp-validation-summary="ModelOnly" class="validation"></div>
+<div class="type-switch" role="radiogroup" aria-label="Listing type">
+    <div class="type-opt"><input type="radio" name="Type" id="t-teach" value="Can Teach" checked="@(Model.Type != "Wants to Learn")" /><label for="t-teach"><span class="stat-ic badge-purple" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center"><svg class="ic"><use href="#i-sparkles"/></svg></span><span>I can teach<small>Offer something you know</small></span></label></div>
+    <div class="type-opt"><input type="radio" name="Type" id="t-learn" value="Wants to Learn" checked="@(Model.Type == "Wants to Learn")" /><label for="t-learn"><span class="stat-ic badge-teal" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center"><svg class="ic"><use href="#i-book"/></svg></span><span>I want to learn<small>Ask the community</small></span></label></div>
+</div>
+<div class="field"><label asp-for="SkillName">Skill name</label><input asp-for="SkillName" class="input" placeholder="e.g. UI/UX Design" maxlength="100" /><span asp-validation-for="SkillName" class="validation"></span></div>
+<div class="form-two">
+    <div class="field"><label asp-for="Category"></label><input asp-for="Category" class="input" placeholder="e.g. Design, Technology" maxlength="120" list="catList" /><datalist id="catList">@foreach (var c in suggestions) { <option value="@c"></option> }</datalist></div>
+    <div class="field"><label asp-for="Level"></label><select asp-for="Level" class="input"><option value="">Choose a level</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+</div>
+<div class="chips" style="padding:0 0 18px;flex-wrap:wrap">@foreach (var c in suggestions) { <button type="button" class="chip" data-suggest="@c">@c</button> }</div>
+<div class="field"><label asp-for="Description"></label><textarea asp-for="Description" class="input textarea" rows="6" maxlength="1000" placeholder="Tell the community what you can offer or want to learn…"></textarea><div class="counter" id="descCount">0 / 1000</div><span asp-validation-for="Description" class="validation"></span></div>
+<button class="btn btn-lg btn-block">Save listing <svg class="ic ic-go"><use href="#i-arrow-right"/></svg></button>

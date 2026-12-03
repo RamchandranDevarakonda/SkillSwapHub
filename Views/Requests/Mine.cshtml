@@ -1,0 +1,82 @@
+@{
+    ViewData["Title"] = "Exchange requests";
+    var incoming = ((IEnumerable<ExchangeRequest>)ViewBag.Incoming).ToList();
+    var outgoing = ((IEnumerable<ExchangeRequest>)ViewBag.Outgoing).ToList();
+    var pendingIn = incoming.Count(r => r.Status == "Pending");
+}
+<div class="container page">
+    <div class="page-head" data-reveal>
+        <div>
+            <nav class="breadcrumb" aria-label="Breadcrumb"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a><span>/</span><span>Requests</span></nav>
+            <h1>Exchange requests</h1>
+            <p>Reply to invitations and keep track of the ones you’ve sent.</p>
+        </div>
+        <a class="btn" asp-controller="Listings" asp-action="Index"><svg class="ic"><use href="#i-search"/></svg> Find a skill</a>
+    </div>
+
+    <div class="tabs" data-tabs role="tablist">
+        <button type="button" data-tab="incoming" role="tab"><svg class="ic"><use href="#i-inbox"/></svg> Incoming <span class="count-pill">@incoming.Count</span>@if (pendingIn > 0) { <span class="status pending" style="padding:1px 8px">@pendingIn new</span> }</button>
+        <button type="button" data-tab="sent" role="tab"><svg class="ic"><use href="#i-send"/></svg> Sent <span class="count-pill">@outgoing.Count</span></button>
+    </div>
+
+    @foreach (var pane in new[] { "incoming", "sent" })
+    {
+        var list = pane == "incoming" ? incoming : outgoing;
+        <section data-pane="@pane">
+            @if (list.Any())
+            {
+                <div class="chips" style="padding-top:0;margin-bottom:16px" data-status-filter>
+                    <button type="button" class="chip is-active" data-status="all">All</button>
+                    <button type="button" class="chip" data-status="pending">Pending <em>@list.Count(r => r.Status == "Pending")</em></button>
+                    <button type="button" class="chip" data-status="accepted">Accepted <em>@list.Count(r => r.Status == "Accepted")</em></button>
+                    <button type="button" class="chip" data-status="rejected">Declined <em>@list.Count(r => r.Status == "Rejected")</em></button>
+                </div>
+                <div class="req-list">
+                    @foreach (var r in list)
+                    {
+                        string person = "Member";
+                        if (pane == "incoming" && r.Sender != null)
+                        {
+                            person = r.Sender.DisplayName;
+                        }
+                        else if (pane == "sent" && r.Receiver != null)
+                        {
+                            person = r.Receiver.DisplayName;
+                        }
+                        string skillName = "";
+                        if (r.SkillListing != null)
+                        {
+                            skillName = r.SkillListing.SkillName;
+                        }
+                        <article class="card req" data-status="@r.Status.ToLower()" data-reveal>
+                            <span class="avatar avatar-lg" data-avatar="@person">@person.Substring(0, 1)</span>
+                            <div>
+                                <h3>@skillName <span class="status @r.Status.ToLower()">@(r.Status == "Rejected" ? "Declined" : r.Status)</span></h3>
+                                <div class="meta">@(pane == "incoming" ? "From" : "To") <b>@person</b> · <span data-time="@DateTime.SpecifyKind(r.CreatedAt, DateTimeKind.Utc).ToString("o")"></span></div>
+                                @if (!string.IsNullOrWhiteSpace(r.Message)) { <div class="quote">@r.Message</div> }
+                            </div>
+                            <div class="actions status-col">
+                                @if (pane == "incoming" && r.Status == "Pending")
+                                {
+                                    <form asp-action="Respond" method="post"><input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="decision" value="Accepted" /><button class="btn btn-sm"><svg class="ic"><use href="#i-check"/></svg> Accept</button></form>
+                                    <form asp-action="Respond" method="post"><input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="decision" value="Rejected" /><button class="btn btn-sm btn-danger-soft">Decline</button></form>
+                                }
+                                else if (r.Status == "Pending") { <span class="muted">Awaiting reply…</span> }
+                            </div>
+                        </article>
+                    }
+                    <div class="filter-empty" hidden>Nothing with that status.</div>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state" style="padding:60px 20px">
+                    <div class="empty-ic"><svg class="ic"><use href="#i-@(pane == "incoming" ? "inbox" : "send")"/></svg></div>
+                    <h3>@(pane == "incoming" ? "No incoming requests yet" : "You haven’t sent any requests")</h3>
+                    <p>@(pane == "incoming" ? "When someone asks about one of your skills, it will show up here." : "Find a skill you’d love to learn and say hello.")</p>
+                    <a class="btn" asp-controller="Listings" asp-action="@(pane == "incoming" ? "Create" : "Index")">@(pane == "incoming" ? "Share a skill" : "Explore skills")</a>
+                </div>
+            }
+        </section>
+    }
+</div>

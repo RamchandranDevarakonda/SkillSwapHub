@@ -1,0 +1,15 @@
+@model SkillListing
+@{ ViewData["Title"] = "Edit listing"; }
+<div class="container page">
+    <div class="page-head" data-reveal>
+        <div>
+            <nav class="breadcrumb"><a asp-action="Index">Explore</a><span>/</span><span>Edit listing</span></nav>
+            <h1>Refine your listing</h1>
+            <p>Update the details — the preview shows how it will look to the community.</p>
+        </div>
+    </div>
+    <div class="form-layout">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="card form-card" data-listing-form><input type="hidden" asp-for="Id" />@await Html.PartialAsync("_Form", Model)</form>
+        <aside class="preview-sticky">@await Html.PartialAsync("_ListingPreview")</aside>
+    </div>
+</div>

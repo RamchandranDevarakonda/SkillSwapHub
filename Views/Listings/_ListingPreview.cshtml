@@ -1,0 +1,32 @@
+@{
+    string userName = "";
+    if (User.Identity != null && User.Identity.Name != null)
+    {
+        userName = User.Identity.Name;
+    }
+    string shortName = userName;
+    int atPosition = userName.IndexOf('@');
+    if (atPosition > 0)
+    {
+        shortName = userName.Substring(0, atPosition);
+    }
+    string firstLetter = "Y";
+    if (userName.Length > 0)
+    {
+        firstLetter = userName.Substring(0, 1);
+    }
+    if (shortName == "")
+    {
+        shortName = "You";
+    }
+}
+<div class="preview-label"><svg class="ic"><use href="#i-eye"/></svg> Live preview</div>
+<article class="l-card" id="listingPreview" data-type="Can Teach">
+    <div class="l-main">
+        <div class="l-top"><span class="tag tag-teach" data-pv="type">Can Teach</span></div>
+        <h3 data-pv="name">Your skill name</h3>
+        <p class="desc" data-pv="desc">Describe what you can teach or want to learn. Friendly, specific descriptions get more replies.</p>
+        <div class="l-badges" style="margin-top:12px"><span class="tag tag-level" data-pv="cat" hidden></span><span class="tag tag-level" data-pv="level" hidden></span></div>
+    </div>
+    <div class="l-foot"><span class="avatar avatar-sm" data-avatar="@userName">@firstLetter</span><div class="l-owner"><b>@shortName</b><small>Just now</small></div></div>
+</article>

@@ -1,0 +1,176 @@
+@{
+    ViewData["Title"] = "Exchange skills. Expand your world.";
+    var featured = (IEnumerable<SkillListing>)ViewBag.Featured;
+    var counts = (Dictionary<string, int>)ViewBag.CategoryCounts;
+    // name, icon, description, colour
+    var cats = new List<string[]>();
+    cats.Add(new string[] { "Design", "palette", "UI, branding, illustration", "purple" });
+    cats.Add(new string[] { "Technology", "code", "Coding, data, no-code tools", "teal" });
+    cats.Add(new string[] { "Languages", "languages", "Conversation & grammar", "coral" });
+    cats.Add(new string[] { "Music", "music", "Instruments, theory, production", "amber" });
+    cats.Add(new string[] { "Business", "briefcase", "Marketing, finance, startups", "purple" });
+    cats.Add(new string[] { "Creative", "camera", "Photo, video, writing", "coral" });
+    cats.Add(new string[] { "Wellness", "leaf", "Fitness, yoga, mindfulness", "green" });
+    cats.Add(new string[] { "Cooking", "chef", "Cuisines, baking, meal prep", "amber" });
+
+    var tickerWords = new string[] { "UI/UX", "Python", "Guitar", "Spanish", "Photography", "Public speaking", "Excel", "Yoga", "Baking", "Video editing" };
+}
+
+<section class="hero">
+    <div class="hero-bg" aria-hidden="true"><span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span></div>
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="pill"><span class="status-dot"></span> A community that learns together</span>
+            <h1>Teach what you know.<br />Learn <span class="rotator" data-rotator="design|coding|guitar|Spanish|photography|baking"><span>design</span></span>.</h1>
+            <p class="hero-lead">SkillSwap Hub connects curious people. Offer a skill you’re good at, ask for one you’re missing, and grow together — no money, just knowledge.</p>
+            <div class="hero-actions">
+                <a class="btn btn-lg" asp-controller="Account" asp-action="Register">Start swapping — it’s free <svg class="ic ic-go"><use href="#i-arrow-right"/></svg></a>
+                <a class="btn btn-ghost btn-lg" asp-controller="Listings" asp-action="Index"><svg class="ic"><use href="#i-search"/></svg> Browse skills</a>
+            </div>
+            <div class="hero-proof">
+                <div class="avatar-stack"><span class="avatar avatar-sm" data-avatar="Aarav">A</span><span class="avatar avatar-sm" data-avatar="Meera">M</span><span class="avatar avatar-sm" data-avatar="Rohan">R</span><span class="avatar avatar-sm" data-avatar="Sana">S</span></div>
+                <span><b>@ViewBag.Members</b> members sharing <b>@ViewBag.Listings</b> skills</span>
+            </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+            <div class="hv-layer hv-main" data-depth="0.4">
+                <div class="hv-top"><span>Your next swap</span><span class="hv-dots"><i></i><i></i><i></i></span></div>
+                <div class="swap-row"><span class="avatar" data-avatar="Priya">P</span><div><b>UI Design</b><small>Priya can teach</small></div><span class="tag tag-teach">Teach</span></div>
+                <div style="display:grid;place-items:center"><span class="swap-link"><svg class="ic"><use href="#i-repeat"/></svg></span></div>
+                <div class="swap-row"><span class="avatar" data-avatar="Dev">D</span><div><b>Python basics</b><small>Dev wants to learn</small></div><span class="tag tag-learn">Learn</span></div>
+                <div class="hv-progress"><small><span>Match strength</span><span>92%</span></small><div class="bar"><i style="width:92%"></i></div></div>
+            </div>
+            <div class="hv-layer hv-float hv-f1" data-depth="1"><span class="badge-ic badge-green"><svg class="ic"><use href="#i-check"/></svg></span><div>Swap accepted<small>2 minutes ago</small></div></div>
+            <div class="hv-layer hv-float hv-f2" data-depth="0.8"><span class="badge-ic badge-coral"><svg class="ic"><use href="#i-message"/></svg></span><div>New request<small>“Can we start Friday?”</small></div></div>
+            <div class="hv-layer hv-float hv-f3" data-depth="1.3"><span class="badge-ic badge-amber"><svg class="ic"><use href="#i-star"/></svg></span><div>Level up<small>+1 skill learned</small></div></div>
+        </div>
+    </div>
+
+    <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+            @for (var pass = 0; pass < 2; pass++)
+            {
+                foreach (var c in cats)
+                {
+                    <span class="marquee-item"><svg class="ic"><use href="#i-@c[1]"/></svg> @c[0]</span>
+                }
+                foreach (var w in tickerWords)
+                {
+                    <span class="marquee-item"><svg class="ic"><use href="#i-sparkles"/></svg> @w</span>
+                }
+            }
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="stats-band" data-reveal>
+        <div><strong data-count="@ViewBag.Members">0</strong><span>Community members</span></div>
+        <div><strong data-count="@ViewBag.Listings">0</strong><span>Skills listed</span></div>
+        <div><strong data-count="@ViewBag.Teachers">0</strong><span>Skills on offer</span></div>
+        <div><strong data-count="@ViewBag.Exchanges">0</strong><span>Exchanges agreed</span></div>
+    </div>
+</div>
+
+<section class="section" id="how-it-works">
+    <div class="container">
+        <div class="section-head center" data-reveal><span class="eyebrow">How it works</span><h2>Three simple steps to your next skill</h2><p>No lessons to buy and no complicated matching — just people helping people.</p></div>
+        <div class="steps">
+            <div class="card step" data-reveal><span class="step-num">01</span><span class="step-ic badge-purple"><svg class="ic"><use href="#i-sparkles"/></svg></span><h3>Share what you know</h3><p>Create a listing for something you can teach — or something you’re hungry to learn. It takes a minute.</p></div>
+            <div class="card step" data-reveal><span class="step-num">02</span><span class="step-ic badge-teal"><svg class="ic"><use href="#i-search"/></svg></span><h3>Discover your match</h3><p>Search by topic, category or level. Save favourites and find the person who has what you need.</p></div>
+            <div class="card step" data-reveal><span class="step-num">03</span><span class="step-ic badge-coral"><svg class="ic"><use href="#i-repeat"/></svg></span><h3>Swap and grow</h3><p>Send a friendly request. Once it’s accepted, agree on how and when to exchange knowledge.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="tabs-row" data-reveal>
+            <div class="section-head" style="margin:0"><span class="eyebrow">Browse by category</span><h2>Find your people</h2></div>
+            <a class="btn btn-ghost" asp-controller="Listings" asp-action="Index">All skills <svg class="ic ic-go"><use href="#i-arrow-right"/></svg></a>
+        </div>
+        <div class="cat-grid">
+            @foreach (var c in cats)
+            {
+                int n = 0;
+                if (counts.ContainsKey(c[0]))
+                {
+                    n = counts[c[0]];
+                }
+                <a class="card cat" data-reveal asp-controller="Listings" asp-action="Index" asp-route-category="@c[0]">
+                    <span class="ic-box badge-@c[3]"><svg class="ic"><use href="#i-@c[1]"/></svg></span>
+                    <div><h3>@c[0]</h3><p>@c[2]</p></div>
+                    <span class="count"><span>@n @(n == 1 ? "skill" : "skills")</span><svg class="ic"><use href="#i-arrow-right"/></svg></span>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+@if (featured.Any())
+{
+<section class="section">
+    <div class="container">
+        <div class="tabs-row" data-reveal>
+            <div class="section-head" style="margin:0"><span class="eyebrow">Fresh from the community</span><h2>Recently shared skills</h2></div>
+            <a class="btn btn-ghost" asp-controller="Listings" asp-action="Index">Browse all <svg class="ic ic-go"><use href="#i-arrow-right"/></svg></a>
+        </div>
+        <div class="listing-grid">
+            @foreach (var item in featured) { <partial name="_ListingCard" model="item" /> }
+        </div>
+    </div>
+</section>
+}
+
+<section class="section">
+    <div class="container">
+        <div class="section-head center" data-reveal><span class="eyebrow">Why SkillSwap</span><h2>Built for real learning</h2><p>Everything you need to find a partner, make the ask and keep track of it.</p></div>
+        <div class="bento">
+            <div class="card b-xl b-dark" data-reveal style="background:var(--grad)">
+                <span class="step-ic"><svg class="ic"><use href="#i-message"/></svg></span><h3>Request in one click</h3><p>Send a short, friendly message to any member. They can accept or decline — you’ll see the status update on your dashboard.</p>
+                <div class="mini-chat"><span>Hi! I’d love to learn Figma basics 👋</span><span>Happy to help — I’m free Thursday!</span></div>
+            </div>
+            <div class="card b-md" data-reveal><span class="step-ic badge-teal"><svg class="ic"><use href="#i-search"/></svg></span><h3>Instant search</h3><p>Filter by type, category and level as you type. Press <span class="kbd">/</span> to jump to search.</p></div>
+            <div class="card b-md" data-reveal><span class="step-ic badge-amber"><svg class="ic"><use href="#i-bookmark"/></svg></span><h3>Save for later</h3><p>Bookmark skills you’re interested in and come back to them any time.</p></div>
+            <div class="card b-md" data-reveal><span class="step-ic badge-purple"><svg class="ic"><use href="#i-trending"/></svg></span><h3>Track your activity</h3><p>A personal dashboard shows requests, replies and your progress at a glance.</p></div>
+            <div class="card b-md" data-reveal><span class="step-ic badge-coral"><svg class="ic"><use href="#i-shield"/></svg></span><h3>Safe by design</h3><p>Role-based access, ownership checks and protected forms keep your data yours.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head center" data-reveal><span class="eyebrow">Imagine a swap</span><h2>What an exchange can look like</h2><p>Example pairings to show the idea — your real matches will be even better.</p></div>
+        <div class="swap-carousel card" data-reveal>
+            <div class="swap-slide"><div class="swap-pair"><div class="swap-person"><span class="avatar avatar-lg" data-avatar="Ananya">A</span><b>Ananya</b><small>teaches Figma</small></div><span class="swap-link"><svg class="ic"><use href="#i-repeat"/></svg></span><div class="swap-person"><span class="avatar avatar-lg" data-avatar="Kabir">K</span><b>Kabir</b><small>teaches Python</small></div></div><blockquote>A designer who wants to automate boring tasks meets a developer who wants cleaner interfaces.</blockquote></div>
+            <div class="swap-slide"><div class="swap-pair"><div class="swap-person"><span class="avatar avatar-lg" data-avatar="Lucía">L</span><b>Lucía</b><small>teaches Spanish</small></div><span class="swap-link"><svg class="ic"><use href="#i-repeat"/></svg></span><div class="swap-person"><span class="avatar avatar-lg" data-avatar="Tom">T</span><b>Tom</b><small>teaches Guitar</small></div></div><blockquote>Weekly sessions: thirty minutes of conversation, thirty minutes of chords.</blockquote></div>
+            <div class="swap-slide"><div class="swap-pair"><div class="swap-person"><span class="avatar avatar-lg" data-avatar="Nisha">N</span><b>Nisha</b><small>teaches Baking</small></div><span class="swap-link"><svg class="ic"><use href="#i-repeat"/></svg></span><div class="swap-person"><span class="avatar avatar-lg" data-avatar="Omar">O</span><b>Omar</b><small>teaches Photography</small></div></div><blockquote>Sourdough lessons in exchange for food photography tips — everybody eats well.</blockquote></div>
+            <div class="dots" role="tablist"></div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="faq">
+    <div class="container">
+        <div class="section-head center" data-reveal><span class="eyebrow">FAQ</span><h2>Good questions</h2></div>
+        <div class="faq" data-reveal>
+            <details open><summary>Is SkillSwap Hub really free? <svg class="ic"><use href="#i-plus"/></svg></summary><p>Yes. Members trade knowledge for knowledge — there are no fees for creating listings or sending requests.</p></details>
+            <details><summary>How do I request a swap? <svg class="ic"><use href="#i-plus"/></svg></summary><p>Create an account, find a skill you like on the Explore page and press <b>Request</b>. Add a short message and the owner will be notified on their dashboard.</p></details>
+            <details><summary>Can I both teach and learn? <svg class="ic"><use href="#i-plus"/></svg></summary><p>Absolutely — that’s the idea. Post as many “Can teach” and “Wants to learn” listings as you like.</p></details>
+            <details><summary>Who can see my listings? <svg class="ic"><use href="#i-plus"/></svg></summary><p>Listings are public so people can discover them. Only signed-in members can send requests, and only you can edit or delete your own listings.</p></details>
+            <details><summary>What happens after a request is accepted? <svg class="ic"><use href="#i-plus"/></svg></summary><p>The status changes to Accepted on both dashboards. From there you and your partner agree how and when to meet — video call, in person, or chat.</p></details>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="cta-band" data-reveal>
+            <h2>Your next skill starts with someone.</h2>
+            <p>Join the community, share one thing you’re good at, and ask for something you’d love to learn.</p>
+            <a class="btn btn-lg" asp-controller="Account" asp-action="Register">Create your free account <svg class="ic ic-go"><use href="#i-arrow-right"/></svg></a>
+            <a class="btn btn-lg btn-outline" asp-controller="Listings" asp-action="Index">Explore first</a>
+        </div>
+    </div>
+</section>

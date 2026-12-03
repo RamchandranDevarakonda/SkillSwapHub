@@ -1,0 +1,191 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    string name = "";
+    if (User.Identity != null && User.Identity.Name != null)
+    {
+        name = User.Identity.Name;
+    }
+    string first = name;
+    int atPosition = name.IndexOf('@');
+    if (atPosition > 0)
+    {
+        first = name.Substring(0, atPosition);
+    }
+    int mine = ViewBag.MyListings, incoming = ViewBag.Pending, sent = ViewBag.Sent;
+    int accepted = ViewBag.Accepted, declined = ViewBag.Declined, allPending = ViewBag.AllPending;
+    var recent = (IEnumerable<SkillListing>)ViewBag.Recent;
+    var activity = (IEnumerable<ExchangeRequest>)ViewBag.Activity;
+    var counts = (Dictionary<string, int>)ViewBag.CategoryCounts;
+    var uid = (string)ViewBag.UserId;
+
+    // top 5 categories for the bar chart
+    var top = counts.OrderByDescending(x => x.Value).Take(5).ToList();
+    int max = 1;
+    foreach (var item in top)
+    {
+        if (item.Value > max)
+        {
+            max = item.Value;
+        }
+    }
+
+    // getting started checklist
+    bool[] steps = new bool[3];
+    steps[0] = mine > 0;
+    steps[1] = sent > 0;
+    steps[2] = accepted > 0;
+    int done = 0;
+    foreach (bool step in steps)
+    {
+        if (step)
+        {
+            done++;
+        }
+    }
+
+    int hour = DateTime.Now.Hour;
+    string greet = "Good evening";
+    if (hour < 12)
+    {
+        greet = "Good morning";
+    }
+    else if (hour < 18)
+    {
+        greet = "Good afternoon";
+    }
+
+    int totalReq = accepted + declined + allPending;
+
+    string waiting = "You’re all caught up. Time to discover something new?";
+    if (incoming == 1)
+    {
+        waiting = "You have 1 request waiting for a reply.";
+    }
+    else if (incoming > 1)
+    {
+        waiting = "You have " + incoming + " requests waiting for a reply.";
+    }
+}
+<div class="container page">
+    <div class="dash-hero" data-reveal>
+        <div>
+            <span class="eyebrow">Your learning space</span>
+            <h1>@greet, @first 👋</h1>
+            <p>@waiting</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="btn" asp-controller="Listings" asp-action="Create"><svg class="ic"><use href="#i-plus"/></svg> Add a skill</a>
+            <a class="btn btn-ghost-w" asp-controller="Listings" asp-action="Index"><svg class="ic"><use href="#i-search"/></svg> Explore</a>
+        </div>
+    </div>
+
+    <div class="stat-grid">
+        <div class="card stat" data-reveal><span class="stat-ic badge-purple"><svg class="ic"><use href="#i-book"/></svg></span><small>Your listings</small><strong data-count="@mine">0</strong><span class="foot">Skills you share</span></div>
+        <div class="card stat" data-reveal><span class="stat-ic badge-amber"><svg class="ic"><use href="#i-inbox"/></svg></span><small>Incoming</small><strong data-count="@incoming">0</strong><span class="foot">Waiting for your reply</span></div>
+        <div class="card stat" data-reveal><span class="stat-ic badge-teal"><svg class="ic"><use href="#i-send"/></svg></span><small>Requests sent</small><strong data-count="@sent">0</strong><span class="foot">Your learning opportunities</span></div>
+        <div class="card stat" data-reveal><span class="stat-ic badge-green"><svg class="ic"><use href="#i-check"/></svg></span><small>Accepted swaps</small><strong data-count="@accepted">0</strong><span class="foot">Exchanges agreed</span></div>
+    </div>
+
+    <div class="dash-grid">
+        <div>
+            <div class="card panel" data-reveal>
+                <div class="panel-head"><h3>Recent activity</h3><a class="link-more" asp-controller="Requests" asp-action="Mine">All requests <svg class="ic"><use href="#i-arrow-right"/></svg></a></div>
+                @if (activity.Any())
+                {
+                    <ul class="activity">
+                        @foreach (var r in activity)
+                        {
+                            var isIn = r.ReceiverId == uid;
+                            string other = "Member";
+                            if (isIn && r.Sender != null)
+                            {
+                                other = r.Sender.DisplayName;
+                            }
+                            else if (!isIn && r.Receiver != null)
+                            {
+                                other = r.Receiver.DisplayName;
+                            }
+                            string skillName = "";
+                            if (r.SkillListing != null)
+                            {
+                                skillName = r.SkillListing.SkillName;
+                            }
+                            <li>
+                                <span class="avatar" data-avatar="@other">@other.Substring(0, 1)</span>
+                                <div class="a-body">
+                                    <div><b>@other</b> @(isIn ? "asked about" : "you asked about") <b>@skillName</b></div>
+                                    <small data-time="@DateTime.SpecifyKind(r.CreatedAt, DateTimeKind.Utc).ToString("o")"></small>
+                                </div>
+                                <span class="status @r.Status.ToLower()">@r.Status</span>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <div class="empty-state" style="padding:40px 20px"><div class="empty-ic"><svg class="ic"><use href="#i-inbox"/></svg></div><h3>No activity yet</h3><p>Send your first request and it will show up here.</p><a class="btn" asp-controller="Listings" asp-action="Index">Find a skill</a></div>
+                }
+            </div>
+
+            <div class="panel-head" style="margin-top:34px" data-reveal><h3>Recently shared skills</h3><a class="link-more" asp-controller="Listings" asp-action="Index">Browse all <svg class="ic"><use href="#i-arrow-right"/></svg></a></div>
+            <div class="listing-grid" style="grid-template-columns:repeat(2,1fr)">
+                @foreach (var item in recent.Take(4)) { <partial name="_ListingCard" model="item" /> }
+                @if (!recent.Any()) { <div class="empty-state"><h3>Be the first to share a skill.</h3><a class="btn" asp-controller="Listings" asp-action="Create">Create your first listing</a></div> }
+            </div>
+        </div>
+
+        <aside>
+            <div class="card panel" data-reveal>
+                <div class="panel-head"><h3>Getting started</h3><span class="count-pill">@done / 3</span></div>
+                <div class="bar"><i data-w="@(done * 100 / 3)" style="width:0;transition:width 1s"></i></div>
+                <ul class="checklist">
+                    <li class="@(steps[0] ? "done" : "")"><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span><span>Publish a listing</span>@if (!steps[0]) { <a asp-controller="Listings" asp-action="Create">Do it</a> }</li>
+                    <li class="@(steps[1] ? "done" : "")"><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span><span>Send a request</span>@if (!steps[1]) { <a asp-controller="Listings" asp-action="Index">Browse</a> }</li>
+                    <li class="@(steps[2] ? "done" : "")"><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span><span>Complete a swap</span></li>
+                </ul>
+            </div>
+
+            <div class="card panel" data-reveal>
+                <div class="panel-head"><h3>Request status</h3></div>
+                <div class="donut-wrap">
+                    <div class="donut" data-donut="#f5a524:@allPending,#1fa971:@accepted,#e5484d:@declined">
+                        <svg viewBox="0 0 150 150"><circle class="track" cx="75" cy="75" r="58"/></svg>
+                        <div class="donut-center"><div><strong>@totalReq</strong><br /><small>total</small></div></div>
+                    </div>
+                    <div class="legend">
+                        <div><i style="background:#f5a524"></i> Pending <b>@allPending</b></div>
+                        <div><i style="background:#1fa971"></i> Accepted <b>@accepted</b></div>
+                        <div><i style="background:#e5484d"></i> Declined <b>@declined</b></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card panel" data-reveal>
+                <div class="panel-head"><h3>Trending categories</h3></div>
+                @if (top.Any())
+                {
+                    <div class="hbars">
+                        @foreach (var c in top)
+                        {
+                            <a class="hbar" asp-controller="Listings" asp-action="Index" asp-route-category="@c.Key" style="color:inherit">
+                                <div class="hbar-top"><span>@c.Key</span><span>@c.Value</span></div>
+                                <div class="bar"><i data-w="@(c.Value * 100 / max)"></i></div>
+                            </a>
+                        }
+                    </div>
+                }
+                else { <p class="muted">Categories will appear as the community grows.</p> }
+            </div>
+
+            <div class="card panel" data-reveal>
+                <div class="panel-head"><h3>Quick actions</h3></div>
+                <div class="quick">
+                    <a asp-controller="Listings" asp-action="Create"><svg class="ic"><use href="#i-plus"/></svg> New listing</a>
+                    <a asp-controller="Listings" asp-action="Index"><svg class="ic"><use href="#i-search"/></svg> Explore</a>
+                    <a asp-controller="Requests" asp-action="Mine"><svg class="ic"><use href="#i-repeat"/></svg> Requests</a>
+                    <a href="#" data-open-cmdk><svg class="ic"><use href="#i-zap"/></svg> Shortcuts</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
